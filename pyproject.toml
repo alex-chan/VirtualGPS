@@ -1,0 +1,35 @@
+[project]
+name = "virtualgps"
+version = "0.0.1"
+description = "WiFi/Tailscale-controlled iOS GPS simulator (iOS 17+/26)"
+requires-python = ">=3.12"
+dependencies = [
+  "pymobiledevice3>=4.14.0",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "typer>=0.12",
+  "pydantic>=2.9",
+  "zeroconf>=0.135",
+  "qrcode>=7.4",
+  "cryptography>=43",
+  "tomli-w>=1.0",
+  "rich>=13.9",
+]
+
+[project.scripts]
+virtualgps = "virtualgps.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/virtualgps"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

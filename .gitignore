@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+
+# nuitka
+*.build/
+*.dist/
+*.bin
+
+# local config / secrets
+~/.virtualgps/
+*.pem
+*.key
