@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fastapi import Header, HTTPException, status
 
+from ._fsutil import chown_to_invoker
 from .config import CONFIG_DIR
 
 AUTH_PATH = CONFIG_DIR / "auth.json"
@@ -14,11 +15,13 @@ AUTH_PATH = CONFIG_DIR / "auth.json"
 
 def load_or_create() -> str:
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    chown_to_invoker(CONFIG_DIR)
     if AUTH_PATH.exists():
         return json.loads(AUTH_PATH.read_text())["token"]
     token = "vgps_" + secrets.token_urlsafe(32)
     AUTH_PATH.write_text(json.dumps({"token": token}))
     AUTH_PATH.chmod(0o600)
+    chown_to_invoker(AUTH_PATH)
     return token
 
 

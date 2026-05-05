@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
+from ._fsutil import chown_to_invoker
 from .config import CONFIG_DIR
 
 CERT_PATH = CONFIG_DIR / "cert.pem"
@@ -28,7 +29,10 @@ def _hostnames() -> list[str]:
 
 def generate(force: bool = False) -> tuple[Path, Path]:
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    chown_to_invoker(CONFIG_DIR)
     if CERT_PATH.exists() and KEY_PATH.exists() and not force:
+        chown_to_invoker(CERT_PATH)
+        chown_to_invoker(KEY_PATH)
         return CERT_PATH, KEY_PATH
 
     key = ec.generate_private_key(ec.SECP256R1())
@@ -59,6 +63,8 @@ def generate(force: bool = False) -> tuple[Path, Path]:
     )
     KEY_PATH.chmod(0o600)
     CERT_PATH.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    chown_to_invoker(KEY_PATH)
+    chown_to_invoker(CERT_PATH)
     return CERT_PATH, KEY_PATH
 
 

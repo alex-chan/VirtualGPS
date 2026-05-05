@@ -81,7 +81,7 @@ def daemon(
     from .server.app import create_app
 
     uvicorn.run(
-        create_app(),
+        create_app(port=port_i, fp_hex=tls.fingerprint() if not no_tls else None, tls=not no_tls),
         host=host,
         port=port_i,
         ssl_keyfile=str(key) if key else None,
@@ -140,8 +140,41 @@ async def _list_via_tunneld() -> list[str]:
 
 
 @app.command()
-def pair() -> None:
-    raise typer.Exit("not implemented yet (M5)")
+def pair(
+    port: int = typer.Option(8765, "--port"),
+    rotate: bool = typer.Option(False, "--rotate", help="Generate a fresh token (revokes old)"),
+    extra_host: list[str] = typer.Option(
+        [], "--host", help="Additional endpoint host (repeatable), e.g. mac.tailxxx.ts.net"
+    ),
+) -> None:
+    """Print a QR code that the iOS app can scan to pair."""
+    from . import pairing
+
+    if rotate:
+        try:
+            auth_mod.AUTH_PATH.unlink()
+        except FileNotFoundError:
+            pass
+    token = auth_mod.load_or_create()
+    tls.generate()
+    fp_hex = tls.fingerprint()
+    fp_pretty = tls.fingerprint_colon()
+
+    endpoints = pairing.discover_local_endpoints(port)
+    for h in extra_host:
+        endpoints.append(f"https://{h}:{port}")
+
+    payload = pairing.PairingPayload(endpoints=endpoints, token=token, fp=fp_hex)
+    url = pairing.encode_url(payload)
+
+    print(pairing.render_qr_ascii(url))
+    print(Panel.fit(
+        "Scan with the [bold]VirtualGPS[/] iOS app, or open this link on the device:\n"
+        f"[dim]{url}[/]\n\n"
+        + "endpoints :\n  " + "\n  ".join(endpoints) + "\n"
+        + f"token     : {token}\n"
+        + f"cert SHA256: {fp_pretty}"
+    ))
 
 
 @app.command()
