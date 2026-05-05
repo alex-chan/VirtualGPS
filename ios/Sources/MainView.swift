@@ -86,7 +86,7 @@ struct MainView: View {
                 MapReader { proxy in
                     Map(position: $camera) {
                         if let p = vm.pin {
-                            Marker("Spoof", coordinate: p)
+                            Marker("", coordinate: p)
                         }
                     }
                     .mapStyle(.standard)
@@ -123,6 +123,7 @@ struct MainView: View {
                             Task { await vm.send() }
                         } label: {
                             Label("Send", systemImage: "paperplane.fill")
+                                .labelStyle(.iconOnly)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.borderedProminent)
@@ -132,6 +133,7 @@ struct MainView: View {
                             Task { await vm.clear() }
                         } label: {
                             Label("Clear", systemImage: "xmark")
+                                .labelStyle(.iconOnly)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
