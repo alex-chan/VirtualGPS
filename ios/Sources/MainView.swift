@@ -90,11 +90,20 @@ struct MainView: View {
                         }
                     }
                     .mapStyle(.standard)
-                    .onTapGesture { screen in
-                        if let coord = proxy.convert(screen, from: .local) {
-                            vm.pin = coord
-                        }
-                    }
+                    .gesture(
+                        LongPressGesture(minimumDuration: 0.4)
+                            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
+                            .onEnded { value in
+                                switch value {
+                                case .second(true, let drag?):
+                                    if let coord = proxy.convert(drag.location, from: .local) {
+                                        vm.pin = coord
+                                    }
+                                default:
+                                    break
+                                }
+                            }
+                    )
                 }
 
                 VStack(spacing: 12) {
